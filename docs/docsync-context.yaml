@@ -1,0 +1,107 @@
+# git2docs anchored context for ai-podcast-agent.
+# Each fact is re-resolved against source on every generation and dropped when its match is gone.
+# Not captured here because git2docs extracts them: the Settings fields in src/core/config.py
+# (names and types) and the CLI entry point in src/main.py (--scheduler).
+
+authority:
+  settings: src/core/config.py            # Settings class: every env var and its default
+  ci_schedule: .github/workflows/daily-digest.yml
+  feeds: src/database/init_db.py          # PODCAST_FEEDS seed list
+
+facts:
+  defaults:
+    - name: whisper_model_default
+      value: tiny
+      src: src/core/config.py:33
+      match: 'whisper_model: str = "tiny"'
+      note: env.example sets WHISPER_MODEL=medium, but the code default is "tiny" (src/core/config.py:33).
+    - name: email_enabled_default
+      value: "False"
+      src: src/core/config.py:24
+      match: 'email_enabled: bool = False'
+      note: Email is off unless EMAIL_ENABLED=true; env.example sets it true, so it is not the default.
+    - name: max_concurrent_summaries_default
+      value: "2"
+      src: src/core/config.py:48
+      match: 'max_concurrent_summaries: int = 2'
+      note: env.example says 1.
+    - name: batch_size_default
+      value: "10"
+      src: src/core/config.py:49
+      match: 'batch_size: int = 10'
+      note: env.example says 5.
+    - name: settings_env_file
+      value: .env
+      src: src/core/config.py:61
+      match: 'env_file = ".env"'
+
+  email:
+    - name: subscriber_emails_format
+      value: SUBSCRIBER_EMAILS is a comma-separated list; RECIPIENT_EMAIL is a legacy single recipient, and both are merged
+      src: src/workers/digest_composer.py:281-286
+      match: "self.config.subscriber_emails.split(',')"
+    - name: digest_subject
+      value: "AI Podcast Digest - {Month DD, YYYY}"
+      src: src/workers/digest_composer.py:312
+      match: "msg['Subject'] = f\"AI Podcast Digest - {date.strftime('%B %d, %Y')}\""
+    - name: digest_window_hours
+      value: "48"
+      src: src/workers/digest_composer.py:419
+      match: 'timedelta(hours=48)'
+      note: The daily digest includes episodes whose summarization completed in the last 48 hours, not episodes published in that window (src/workers/digest_composer.py:419-423).
+
+  github_actions:
+    - name: daily_digest_cron
+      value: "0 11 * * *"
+      src: .github/workflows/daily-digest.yml:6
+      match: "cron: '0 11 * * *'"
+      note: 11:00 UTC, which the workflow comment labels 6:00 AM Eastern (only true during standard time).
+    - name: ci_python_version
+      value: "3.12"
+      src: .github/workflows/daily-digest.yml:21
+      match: "python-version: '3.12'"
+    - name: ci_requirements_file
+      value: requirements-ci.txt
+      src: .github/workflows/daily-digest.yml:59
+      match: pip install -r requirements-ci.txt
+    - name: ci_cpu_torch
+      value: torch==2.8.0+cpu torchaudio==2.8.0+cpu
+      src: .github/workflows/daily-digest.yml:57
+      match: torch==2.8.0+cpu torchaudio==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+    - name: ci_ollama_model
+      value: llama3.1:8b
+      src: .github/workflows/daily-digest.yml:43
+      match: ollama pull llama3.1:8b
+    - name: ci_entrypoint
+      value: python github_actions_runner.py
+      src: .github/workflows/daily-digest.yml:79
+      match: python github_actions_runner.py
+    - name: ci_timeout_minutes
+      value: "180"
+      src: .github/workflows/daily-digest.yml:12
+      match: 'timeout-minutes: 180'
+    - name: ci_secrets
+      value: SMTP_SERVER, SMTP_PORT, EMAIL_USER, EMAIL_PASSWORD, SUBSCRIBER_EMAILS
+      src: .github/workflows/daily-digest.yml:81-85
+      match: 'SUBSCRIBER_EMAILS: ${{ secrets.SUBSCRIBER_EMAILS }}'
+    - name: ci_log_artifact
+      value: processing-logs
+      src: .github/workflows/daily-digest.yml:93
+      match: 'name: processing-logs'
+      note: Retained 7 days (retention-days at .github/workflows/daily-digest.yml:95).
+
+  transcription:
+    - name: whisper_engine
+      value: faster-whisper on CPU with int8 compute
+      src: src/workers/transcription_worker.py:35-38
+      match: 'compute_type="int8"'
+    - name: faster_whisper_version
+      value: faster-whisper==1.2.0
+      src: requirements-ci.txt:15
+
+  feeds:
+    - name: seeded_podcasts
+      value: AI Today Podcast, CEO AI Podcast, The TWIML AI Podcast, Practical AI, Lex Fridman Podcast
+      src: src/database/init_db.py:98-133
+      match: PODCAST_FEEDS = [
+      note: The feed list is hard-coded; the only place a Podcast row is created is src/database/init_db.py:138.
