@@ -17,6 +17,8 @@ python test_setup.py
 python -m src.main
 ```
 
+This runs the pipeline once: fetch feeds, download audio, transcribe, summarize. It does not send the digest.
+
 That's it! 🎉
 
 ---
@@ -67,8 +69,10 @@ cp env.example .env
 data/
 ├── db.sqlite          # Database with episodes
 ├── audio/             # Downloaded podcast files
-└── logs/
-    └── podcast_agent.log
+├── transcripts/       # Transcript JSON files
+└── summaries/         # Summary JSON files
+logs/
+└── podcast_agent.log
 ```
 
 ---
@@ -80,5 +84,5 @@ You now have:
 - ✅ **Episode Discovery** working
 - ✅ **Audio Downloads** functional
 - ✅ **Status Monitoring** available
+- ✅ **Transcription** (faster-whisper) and **summarization** (Ollama `llama3.1:8b`)
 
-**Next**: Add AI processing (transcription & summarization) in Phase 3! 

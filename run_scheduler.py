@@ -6,6 +6,7 @@ import time
 from src.main import PodcastAgent
 from src.database.init_db import init_database
 from src.core.logger import setup_logging
+from src.core.config import settings
 
 def main():
     """Run the scheduler with 6:00 AM digest time."""
@@ -14,7 +15,7 @@ def main():
     print("=" * 50)
     print("📅 Daily digest will be sent at 6:00 AM")
     print("📡 RSS feeds will be checked every 6 hours")
-    print("📧 Email will be sent to: jkranker@gmail.com")
+    print(f"📧 Email will be sent to: {settings.subscriber_emails or settings.recipient_email or '(no recipients configured)'}")
     print("=" * 50)
     
     # Setup logging
