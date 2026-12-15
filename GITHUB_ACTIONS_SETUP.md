@@ -49,7 +49,7 @@ This guide will help you set up GitHub Actions to run your AI Podcast Agent auto
 ## 📅 **Step 4: Verify Schedule**
 
 The workflow is configured to run:
-- **Daily at 6:00 AM Eastern** (11:00 AM UTC)
+- **Daily at 11:00 UTC** (cron `0 11 * * *`): 6:00 AM Eastern Standard Time, 7:00 AM during daylight saving time
 - **Automatically** every day
 - **Manually** via "Run workflow" button
 

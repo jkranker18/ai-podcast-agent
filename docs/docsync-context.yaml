@@ -105,3 +105,44 @@ facts:
       src: src/database/init_db.py:98-133
       match: PODCAST_FEEDS = [
       note: The feed list is hard-coded; the only place a Podcast row is created is src/database/init_db.py:138.
+
+  entry_points:
+    - name: run_once_no_digest
+      value: python -m src.main runs fetch, download, transcribe and summarize once; it does not send the digest
+      src: src/main.py:152
+      match: await agent.run_once()
+      note: run_pipeline (src/main.py:68-93) has no digest step; only scheduler mode and github_actions_runner.py send it.
+      pages: [getting-started, basic-usage, installation, usage-patterns, examples, configuration]
+    - name: run_scheduler_digest_time
+      value: run_scheduler.py always runs in scheduler mode and overrides the digest send time to 06:00
+      src: run_scheduler.py:31
+      match: agent.config.digest_send_time = "06:00"
+      note: run_scheduler.py parses no command-line arguments (run_scheduler.py:11-31).
+      pages: [getting-started, basic-usage, installation, usage-patterns, examples, configuration, troubleshooting, development-guide]
+
+  summarization:
+    - name: summarizer_runtime
+      value: summaries are generated with the ollama Python client (ollama.chat) against a local Ollama server; there is no model-weights path setting
+      src: src/workers/summarization_worker.py:88
+      match: response = ollama.chat(
+      pages: [getting-started, basic-usage, installation, troubleshooting, alternatives, development-guide, usage-patterns, configuration]
+    - name: transcript_truncation
+      value: "8000"
+      src: src/workers/summarization_worker.py:78
+      match: "{full_transcript[:8000]}"
+      note: Only the first 8000 characters of a transcript are sent to the model.
+      pages: [api-reference, key-concepts]
+
+constraints:
+  - text: >-
+      AI Podcast Agent is an application run from a git checkout (pip install -r requirements.txt).
+      It is not a published library and is not installed from any package registry.
+      (Source: README.md Setup; declared by the maintainer's agent during validation, 2026-12-14.)
+  - text: >-
+      Digests are delivered by email only. SLACK_BOT_TOKEN, SLACK_CHANNEL and SLACK_ENABLED exist in
+      src/core/config.py, but no code sends anything to Slack. Do not describe Slack delivery as working.
+      (Source: code search of src/ and root scripts, 2026-12-14; README.md states the same.)
+  - text: >-
+      Transcription uses faster-whisper (requirements.txt), not the openai-whisper package; never show
+      `import whisper` or `pip install openai-whisper`.
+      (Source: requirements.txt and src/workers/transcription_worker.py, 2026-12-14.)

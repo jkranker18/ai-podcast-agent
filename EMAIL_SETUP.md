@@ -23,7 +23,7 @@ DATABASE_URL=sqlite:///data/db.sqlite
 # AI Model settings
 LOCAL_LLM_MODEL=llama3.1:8b
 WHISPER_MODEL=base
-EMBEDDING_MODEL=all-MiniLM-L6-v2
+EMBEDDING_MODEL=all-MiniLM-L6-v2  # not read by the code yet
 
 # Storage paths
 AUDIO_STORAGE_PATH=data/audio
@@ -35,12 +35,11 @@ EMBEDDING_STORAGE_PATH=data/embeddings
 MAX_CONCURRENT_DOWNLOADS=3
 MAX_CONCURRENT_TRANSCRIPTIONS=2
 MAX_CONCURRENT_SUMMARIES=2
-BATCH_SIZE=10
+BATCH_SIZE=10  # not read by the code yet
 
 # Scheduling settings
 FEED_CHECK_INTERVAL_HOURS=6
-DIGEST_SEND_TIME=08:00
-DIGEST_TIMEZONE=UTC
+DIGEST_SEND_TIME=08:00  # machine local time; DIGEST_TIMEZONE is not read by the code
 
 # Logging settings
 LOG_LEVEL=INFO

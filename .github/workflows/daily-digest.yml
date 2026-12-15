@@ -2,7 +2,7 @@ name: Daily AI Podcast Digest
 
 on:
   schedule:
-    # Run daily at 6:00 AM Eastern (11:00 AM UTC)
+    # Run daily at 11:00 UTC (6:00 AM EST / 7:00 AM EDT)
     - cron: '0 11 * * *'
   workflow_dispatch: # Allow manual trigger
 

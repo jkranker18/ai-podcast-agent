@@ -1,3 +1,5 @@
+> **Historical:** original build plan / phase snapshot, superseded by the current code and README.md. It does not describe the current product (for example, the podcast list and Slack delivery differ).
+
 # AI Podcast Agent - Implementation Summary
 
 ## 🎯 What We've Built (Phase 1-2 Complete)
