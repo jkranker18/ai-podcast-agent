@@ -29,7 +29,8 @@ facts:
       value: "10"
       src: src/core/config.py:49
       match: 'batch_size: int = 10'
-      note: env.example says 5.
+      note: env.example says 5. Defined at src/core/config.py:49 but no code reads settings.batch_size, so it changes nothing.
+      pages: [configuration, installation, getting-started]
     - name: settings_env_file
       value: .env
       src: src/core/config.py:61
@@ -49,6 +50,19 @@ facts:
       src: src/workers/digest_composer.py:419
       match: 'timedelta(hours=48)'
       note: The daily digest includes episodes whose summarization completed in the last 48 hours, not episodes published in that window (src/workers/digest_composer.py:419-423).
+
+    - name: scheduler_digest_not_sent
+      value: the continuous-mode digest job (run_scheduler.py, python -m src.main --scheduler) sends no email
+      src: src/main.py:114
+      match: 'success = self.digest_composer.send_daily_digest()'
+      note: The async DigestComposer.send_daily_digest (src/workers/digest_composer.py:412) is called without await, so the truthy coroutine logs success and nothing is sent; github_actions_runner.py:76 awaits it and does send. Maintainer chose to document this, 2026-12-15.
+      pages: [key-concepts, usage-patterns, getting-started, configuration, troubleshooting, intended-audience, api-reference, root]
+    - name: digest_delivery_channel
+      value: the digest is sent by email over SMTP; no code sends to Slack
+      src: src/workers/digest_composer.py:324
+      match: 'with smtplib.SMTP(self.config.smtp_server, self.config.smtp_port) as server:'
+      note: SLACK_* settings exist in src/core/config.py but nothing reads them to send (README.md:3).
+      pages: [alternatives, key-concepts, problem-statement, intended-audience, examples, usage-patterns, api-reference, root]
 
   github_actions:
     - name: daily_digest_cron
@@ -91,6 +105,12 @@ facts:
       note: Retained 7 days (retention-days at .github/workflows/daily-digest.yml:95).
 
   transcription:
+    - name: transcript_file
+      value: "episode_{episode_id}_transcript.json"
+      src: src/workers/transcription_worker.py:116
+      match: 'f"episode_{episode_id}_transcript.json"'
+      note: Transcripts are written as JSON (json.dump at src/workers/transcription_worker.py:120), not plain text.
+      pages: [configuration, key-concepts, api-reference, getting-started, troubleshooting, usage-patterns, root]
     - name: whisper_engine
       value: faster-whisper on CPU with int8 compute
       src: src/workers/transcription_worker.py:35-38

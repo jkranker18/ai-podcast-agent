@@ -30,7 +30,7 @@ The list is seeded from `PODCAST_FEEDS` in `src/database/init_db.py`.
 2. Install dependencies: `pip install -r requirements.txt`
 3. Configure environment variables in `.env`
 4. Run the pipeline once (fetch, download, transcribe, summarize; no digest): `python -m src.main`
-5. Or run continuously: `python run_scheduler.py` (pipeline every `FEED_CHECK_INTERVAL_HOURS`, digest at 06:00 local time)
+5. Or run continuously: `python run_scheduler.py` (pipeline every `FEED_CHECK_INTERVAL_HOURS`). It also schedules a digest job at 06:00 local time, but that job sends no email: `PodcastAgent.send_daily_digest` calls the async composer without `await` (`src/main.py:114`), though it still logs success. The digest is actually sent by `github_actions_runner.py` (see GitHub Actions below).
 
 ## GitHub Actions
 

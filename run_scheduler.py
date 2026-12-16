@@ -13,7 +13,7 @@ def main():
     
     print("🤖 Starting AI Podcast Agent Scheduler")
     print("=" * 50)
-    print("📅 Daily digest will be sent at 6:00 AM")
+    print("📅 Digest job scheduled for 6:00 AM (known issue: it does not send email; see README)")
     print("📡 RSS feeds will be checked every 6 hours")
     print(f"📧 Email will be sent to: {settings.subscriber_emails or settings.recipient_email or '(no recipients configured)'}")
     print("=" * 50)
